@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.5.2 - 2026-12-03
+
+### Changed
+
+- Cap the test files vitest runs at the same time like those of dart test, so several TypeScript packages tested together do not exhaust the memory
+
 ## 3.5.1 - 2026-12-02
 
 ### Changed

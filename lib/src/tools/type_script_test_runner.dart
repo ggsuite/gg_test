@@ -24,6 +24,10 @@ import 'package:mocktail/mocktail.dart' as mocktail;
 /// The coverage gate is delegated to the script / Vitest itself — projects
 /// express their thresholds in `vitest.config.{ts,mts}` (`thresholds` +
 /// `checkCoverage`), so this runner only needs to fail when the command fails.
+///
+/// Vitest reads `VITEST_MAX_WORKERS` after it has resolved the config, so the
+/// runner caps the test files it runs at the same time through that variable,
+/// whatever the script calls vitest with.
 class TypeScriptTestRunner {
   /// Constructor.
   const TypeScriptTestRunner({this.processWrapper = const GgProcessWrapper()});
@@ -36,7 +40,14 @@ class TypeScriptTestRunner {
 
   /// Runs the project's `test` script (or `vitest run --coverage` as a
   /// fallback) via the detected package manager. Throws on failure.
-  Future<void> run({required Directory directory, required GgLog ggLog}) async {
+  ///
+  /// [workers] is how many test files vitest runs at the same time; without
+  /// it, vitest decides. At least one test file runs, whatever the number.
+  Future<void> run({
+    required Directory directory,
+    required GgLog ggLog,
+    int? workers,
+  }) async {
     final pm = detectTypeScriptPackageManager(directory);
 
     final ({String executable, List<String> args}) cmd;
@@ -61,6 +72,9 @@ class TypeScriptTestRunner {
       cmd.executable,
       cmd.args,
       workingDirectory: directory.path,
+      environment: workers == null
+          ? null
+          : {'VITEST_MAX_WORKERS': '${workers < 1 ? 1 : workers}'},
       // Node tooling ships as `.cmd`/`.ps1` launchers on Windows, which
       // `dart:io` can only resolve via the shell.
       runInShell: true,

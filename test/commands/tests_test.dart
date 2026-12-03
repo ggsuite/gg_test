@@ -404,11 +404,36 @@ void main() {
               await localRunner.run(['tests', '--input', tsDir.path]);
               expect(fakeRunner.invocations, 1);
               expect(fakeRunner.lastDirectory?.path, tsDir.path);
+              expect(fakeRunner.lastWorkers, isNull);
             } finally {
               tsDir.deleteSync(recursive: true);
             }
           },
         );
+
+        test('passes its concurrency on as the vitest workers', () async {
+          final tsDir = Directory.systemTemp.createTempSync('gg_test_ts_');
+          File(join(tsDir.path, 'package.json'))
+              .writeAsStringSync('{"name":"foo"}');
+          File(join(tsDir.path, 'tsconfig.json')).writeAsStringSync('{}');
+
+          final fakeRunner = _FakeTypeScriptTestRunner();
+          final localRunner = CommandRunner<void>('test', 'test')
+            ..addCommand(
+              Tests(
+                ggLog: messages.add,
+                typeScriptTestRunner: fakeRunner,
+                concurrency: () => 2,
+              ),
+            );
+
+          try {
+            await localRunner.run(['tests', '--input', tsDir.path]);
+            expect(fakeRunner.lastWorkers, 2);
+          } finally {
+            tsDir.deleteSync(recursive: true);
+          }
+        });
 
         test(
           'delegates to the TypeScriptTestRunner for a bridge repo',
@@ -1216,14 +1241,17 @@ class _FakeTypeScriptTestRunner implements TypeScriptTestRunner {
   final void Function()? _onRun;
   int invocations = 0;
   Directory? lastDirectory;
+  int? lastWorkers;
 
   @override
   Future<void> run({
     required Directory directory,
     required void Function(String) ggLog,
+    int? workers,
   }) async {
     invocations++;
     lastDirectory = directory;
+    lastWorkers = workers;
     _onRun?.call();
   }
 
