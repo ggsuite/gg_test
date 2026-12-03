@@ -42,7 +42,7 @@ class Tests extends DirCommand<void> {
 
   /// How many test files a run loads and runs at the same time, asked when
   /// a run starts. Without it, or when it answers null, the test runner
-  /// decides: it takes half of the processors.
+  /// decides: dart test takes half of the processors, vitest all but one.
   ///
   /// For a caller that tests several packages at the same time. Every run
   /// assumes the machine for itself; several of them together start a
@@ -104,7 +104,11 @@ class Tests extends DirCommand<void> {
       return;
     }
     if (projectType == ProjectType.typescript) {
-      await _typeScriptTestRunner.run(directory: directory, ggLog: ggLog);
+      await _typeScriptTestRunner.run(
+        directory: directory,
+        ggLog: ggLog,
+        workers: concurrency?.call(),
+      );
       return;
     }
 

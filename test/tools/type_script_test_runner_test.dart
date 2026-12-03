@@ -36,6 +36,7 @@ void main() {
         any(),
         any(),
         workingDirectory: any(named: 'workingDirectory'),
+        environment: any(named: 'environment'),
         runInShell: any(named: 'runInShell'),
       ),
     ).thenAnswer((_) async => result);
@@ -46,6 +47,7 @@ void main() {
       captureAny(),
       captureAny(),
       workingDirectory: captureAny(named: 'workingDirectory'),
+      environment: captureAny(named: 'environment'),
       runInShell: any(named: 'runInShell'),
     ),
   ).captured;
@@ -94,6 +96,29 @@ void main() {
         expect(captured[1], ['vitest', 'run', '--coverage']);
       },
     );
+
+    group('caps the test files vitest runs at the same time', () {
+      Future<Object?> environmentFor(int? workers) async {
+        File(join(tmp.path, 'pnpm-lock.yaml')).writeAsStringSync('');
+        stubRun(ProcessResult(1, 0, '', ''));
+
+        final runner = TypeScriptTestRunner(processWrapper: processWrapper);
+        await runner.run(directory: tmp, ggLog: messages.add, workers: workers);
+        return captureRun()[3];
+      }
+
+      test('not at all without a number', () async {
+        expect(await environmentFor(null), isNull);
+      });
+
+      test('at the number given', () async {
+        expect(await environmentFor(3), {'VITEST_MAX_WORKERS': '3'});
+      });
+
+      test('at one test file at least', () async {
+        expect(await environmentFor(0), {'VITEST_MAX_WORKERS': '1'});
+      });
+    });
 
     test('runs the package.json "test" script when one is defined', () async {
       File(join(tmp.path, 'pnpm-lock.yaml')).writeAsStringSync('');
