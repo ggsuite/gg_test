@@ -1,13 +1,11 @@
 # Changelog
 
-## Unreleased
+## 3.6.0 - 2026-12-14
 
 ### Added
 
 - A long test file can be split into parts named `<name>.<part>_test.dart` that run side by side; the coverage of every part counts for `lib/src/<name>.dart`
 - Add the blog post of the ticket
-
-index.jsonc names test files split into parts
 
 ### Changed
 
