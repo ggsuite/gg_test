@@ -339,6 +339,47 @@ void main() {
       }
 
       // .......................................................................
+      group('for a test file split into parts', () {
+        test('adds up the coverage of all parts', () async {
+          // isGreat is tested only by the part, isAwesome only by the
+          // test file itself.
+          await srcFile.writeAsString(
+            'class Awesome {\n'
+            '  bool get isAwesome => true;\n'
+            '  bool get isGreat => true;\n'
+            '}\n',
+          );
+          await File(
+            join(sampleProject.path, 'test', 'simple_base.great_test.dart'),
+          ).writeAsString(testFileContent.replaceAll('isAwesome', 'isGreat'));
+
+          await runner.run(['tests', '--input', sampleProject.path]);
+          expect(messages.last, contains('✓ Running "dart test"'));
+        });
+
+        test('reports a line no part covers', () async {
+          await srcFile.writeAsString(
+            'class Awesome {\n'
+            '  bool get isAwesome => true;\n'
+            '  bool get isGreat => true;\n'
+            '}\n',
+          );
+          await File(
+            join(sampleProject.path, 'test', 'simple_base.other_test.dart'),
+          ).writeAsString(testFileContent);
+
+          await expectLater(
+            runner.run(['tests', '--input', sampleProject.path]),
+            throwsA(isA<Exception>()),
+          );
+          expect(
+            messages.join('\n'),
+            contains('lib/src/simple_base.dart:3'.os),
+          );
+        });
+      });
+
+      // .......................................................................
       group('for a project without implementation files', () {
         // Regression: an empty repo made the coverage check divide 0 by 0,
         // which yields NaN and therefore never equals 100.0. Additionally
@@ -514,6 +555,26 @@ void main() {
             tsDir.deleteSync(recursive: true);
           }
         });
+      });
+    });
+
+    group('implementationFileOf', () {
+      test('maps a test file to the file it tests', () {
+        expect(
+          Tests.implementationFileOf('test/a/b_test.dart'.os),
+          'lib/src/a/b.dart'.os,
+        );
+      });
+
+      test('maps every part of a split test file to the same file', () {
+        expect(
+          Tests.implementationFileOf('test/a/b.resume_test.dart'.os),
+          'lib/src/a/b.dart'.os,
+        );
+        expect(
+          Tests.implementationFileOf('test/b.part_2_test.dart'.os),
+          'lib/src/b.dart'.os,
+        );
       });
     });
 

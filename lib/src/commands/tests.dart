@@ -205,9 +205,7 @@ class Tests extends DirCommand<void> {
       final testFile = coverageFile
           .replaceAll('.vm.json', '')
           .replaceAll('coverage/'.os, '');
-      var implementationFile = testFile
-          .replaceAll('test/'.os, 'lib/src/'.os)
-          .replaceAll('_test.dart', '.dart');
+      var implementationFile = implementationFileOf(testFile);
 
       final implementationFileExists = File(join(dir.path, implementationFile))
           .existsSync();
@@ -410,6 +408,23 @@ class Tests extends DirCommand<void> {
       }
     }
     return true;
+  }
+
+  // ...........................................................................
+  /// The implementation file the Dart [testFile] counts for, relative like
+  /// [testFile]: `test/a/b_test.dart` counts for `lib/src/a/b.dart`.
+  ///
+  /// A test file that takes long can be split into parts named
+  /// `test/a/b.<part>_test.dart`. Every part counts for `lib/src/a/b.dart` as
+  /// well, and the hits of all parts are added up. The parts run side by
+  /// side: the test files of a run do, the tests within a file do not.
+  static String implementationFileOf(String testFile) {
+    final implementation = testFile
+        .replaceAll('test/'.os, 'lib/src/'.os)
+        .replaceAll('_test.dart', '.dart');
+    final name = basename(implementation);
+    final base = name.substring(0, name.indexOf('.'));
+    return join(dirname(implementation), '$base.dart');
   }
 
   // ...........................................................................

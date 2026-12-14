@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A long test file can be split into parts named `<name>.<part>_test.dart` that run side by side; the coverage of every part counts for `lib/src/<name>.dart`
+
+### Changed
+
+- Count split test files for their implementation file
+
+A test file test/a/b.<part>_test.dart counts for lib/src/a/b.dart like test/a/b_test.dart, the coverage of all parts is added up
+
 ## 3.5.2 - 2026-12-03
 
 ### Changed
