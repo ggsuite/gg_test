@@ -26,6 +26,12 @@ coverage guarantee. This feature ensures that every line of your code is tested,
 leaving no stone unturned. With comprehensive code coverage, developers can have
 complete confidence in the robustness and fault tolerance of their applications.
 
+Each `lib/src/a/b.dart` is covered by its `test/a/b_test.dart`. The tests of one
+file run one after the other, different files run side by side. A test file
+that takes long can therefore be split into parts named
+`test/a/b.<part>_test.dart`, e.g. `b.resume_test.dart`: every part counts for
+`lib/src/a/b.dart`, and the coverage of all parts is added up.
+
 ### Links Optimized for VSCode
 
 `gg_test` takes developer convenience to the next level with links optimized for
