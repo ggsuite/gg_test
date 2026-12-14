@@ -13,7 +13,7 @@
 
   // 1-3 bullet points: the problem space.
   "domain": [
-    "Tests command: dart test / flutter test with coverage, lcov report, missing test files, untested lines; several runs side by side (concurrency, timeout factor, no DDS)",
+    "Tests command: dart test / flutter test with coverage, lcov report, missing test files, untested lines, test files split into parts (<name>.<part>_test.dart); several runs side by side (concurrency, timeout factor, no DDS)",
     "ErrorInfoReader: failed tests as file:line:col",
     "TypeScript packages: TypeScriptTestRunner (test script or vitest run --coverage)",
   ],
